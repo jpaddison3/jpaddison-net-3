@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
-import { auth, signOut } from "~/server/auth";
+import { auth } from "~/server/auth";
+import { assertDemoRoutesEnabled } from "~/server/demo-routes";
+import { handleSignOut, submitMessage } from "./actions";
 import { TRPCSection } from "./trpc-section";
 import { UIShowcase } from "./ui-showcase";
 import {
@@ -9,39 +11,14 @@ import {
   InlineLoadingSpinner,
   TypingIndicator,
 } from "~/components/ui";
-import { apiLogger } from "~/lib/logger";
-
-async function submitMessage(formData: FormData) {
-  "use server";
-
-  const session = await auth();
-  if (!session) {
-    throw new Error("Not authenticated");
-  }
-
-  const content = formData.get("message") as string;
-  if (!content?.trim()) {
-    throw new Error("Message is required");
-  }
-
-  // Log the message (same as tRPC version)
-  apiLogger.info("Message Submitted (Server Action)", {
-    user: session.user?.email ?? session.user?.name ?? "Unknown",
-    content,
-    timestamp: new Date().toISOString(),
-  });
-}
-
-async function handleSignOut() {
-  "use server";
-  await signOut({ redirectTo: "/" });
-}
 
 export default async function ProtectedPage() {
+  assertDemoRoutesEnabled();
+
   const session = await auth();
 
   // Server-side redirect if not authenticated
-  if (!session) {
+  if (!session?.user) {
     redirect("/auth/login");
   }
 

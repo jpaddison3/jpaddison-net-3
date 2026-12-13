@@ -4,6 +4,7 @@ import { type NextRequest } from "next/server";
 import { env } from "~/env";
 import { appRouter } from "~/server/api/root";
 import { createTRPCContext } from "~/server/api/trpc";
+import { gateDemoRouteHandler } from "~/server/demo-routes";
 import { trpcLogger } from "~/lib/logger";
 
 /**
@@ -16,7 +17,7 @@ const createContext = async (req: NextRequest) => {
   });
 };
 
-const handler = (req: NextRequest) =>
+const handler = gateDemoRouteHandler((req: NextRequest) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",
     req,
@@ -31,6 +32,7 @@ const handler = (req: NextRequest) =>
             });
           }
         : undefined,
-  });
+  }),
+);
 
 export { handler as GET, handler as POST };

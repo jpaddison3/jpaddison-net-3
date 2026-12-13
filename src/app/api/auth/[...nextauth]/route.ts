@@ -1,7 +1,9 @@
 import { handlers } from "~/server/auth";
+import { gateDemoRouteHandler } from "~/server/demo-routes";
 // import EmailProvider from "next-auth/providers/email"
 
-export const { GET, POST } = handlers;
+export const GET = gateDemoRouteHandler(handlers.GET);
+export const POST = gateDemoRouteHandler(handlers.POST);
 
 // providers: [
 //   EmailProvider({
