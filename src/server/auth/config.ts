@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { type DefaultSession, type NextAuthConfig } from "next-auth";
-import EmailProvider from "next-auth/providers/email";
+import type { EmailConfig } from "next-auth/providers/email";
 
 import { db } from "~/server/db";
 import { authLogger } from "~/lib/logger";
@@ -33,25 +33,26 @@ declare module "next-auth" {
  */
 export const authConfig = {
   providers: [
-    EmailProvider({
-      server: {
-        host: "smtp.postmarkapp.com",
-        port: 587,
-        auth: {
-          user: "your-postmark-server-token",
-          pass: "your-postmark-server-token",
-        },
-      },
+    // An "email" (magic link) provider written out here rather than imported
+    // from next-auth/providers/email: that module wraps the Nodemailer
+    // provider, which imports `nodemailer` at load time, and nodemailer isn't
+    // installed (every version Auth.js accepts has open advisories). This
+    // provider never sends mail anyway; it logs the link.
+    {
+      id: "email",
+      type: "email",
+      name: "Email",
       from: "auth@jpaddison.net",
+      maxAge: 24 * 60 * 60,
       sendVerificationRequest: async ({ identifier, url, provider }) => {
-        // Instead of sending an email via Postmark, log it for development
+        // Instead of sending an email, log it for development
         authLogger.info("Authentication Email", {
           to: identifier,
           magicLink: url,
           from: provider.from,
         });
       },
-    }),
+    } satisfies EmailConfig,
   ],
   adapter: PrismaAdapter(db),
   callbacks: {

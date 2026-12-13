@@ -3,7 +3,7 @@
 import { signIn } from "~/server/auth";
 import { assertDemoRoutesEnabled } from "~/server/demo-routes";
 import { authLogger } from "~/lib/logger";
-import { type ActionState } from "./login-form";
+import type { ActionState } from "./login-form";
 
 export async function submitEmail(formData: FormData): Promise<ActionState> {
   assertDemoRoutesEnabled();
