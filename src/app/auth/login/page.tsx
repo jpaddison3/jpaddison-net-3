@@ -1,25 +1,24 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { assertDemoRoutesEnabled } from "~/server/demo-routes";
 import { submitEmail } from "./actions";
 import { LoginForm } from "./login-form";
 
 function BackToHome() {
-  async function goHome() {
-    "use server";
-    redirect("/");
-  }
-
   return (
-    <form action={goHome} className="mt-6 text-center">
-      <button
-        type="submit"
+    <div className="mt-6 text-center">
+      <Link
+        href="/"
         className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
       >
         ← Back to homepage
-      </button>
-    </form>
+      </Link>
+    </div>
   );
 }
+
+// Check ENABLE_DEMO_ROUTES per request rather than baking the result into a
+// prerendered page at build time.
+export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
   assertDemoRoutesEnabled();

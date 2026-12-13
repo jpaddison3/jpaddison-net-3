@@ -12,6 +12,10 @@ import {
   TypingIndicator,
 } from "~/components/ui";
 
+// Check ENABLE_DEMO_ROUTES per request rather than baking the result into a
+// prerendered page at build time.
+export const dynamic = "force-dynamic";
+
 export default async function ProtectedPage() {
   assertDemoRoutesEnabled();
 

@@ -40,6 +40,8 @@ vi.mock("~/server/auth", () => ({
   handlers: { GET: mocks.authGET, POST: mocks.authPOST },
 }));
 
+import * as loginPageModule from "~/app/auth/login/page";
+import * as protectedPageModule from "~/app/protected/page";
 import * as authRoute from "~/app/api/auth/[...nextauth]/route";
 import * as trpcRoute from "~/app/api/trpc/[trpc]/route";
 import { submitEmail } from "~/app/auth/login/actions";
@@ -54,6 +56,19 @@ function isNotFoundError(error: unknown): boolean {
     error instanceof Error &&
     "digest" in error &&
     String(error.digest).startsWith("NEXT_HTTP_ERROR_FALLBACK;404")
+  );
+}
+
+async function expectRedirect(fn: () => unknown, location: string) {
+  let thrown: unknown;
+  try {
+    await fn();
+  } catch (error) {
+    thrown = error;
+  }
+  expect(thrown).toBeInstanceOf(Error);
+  expect(String((thrown as { digest?: unknown }).digest)).toContain(
+    `;${location};`,
   );
 }
 
@@ -83,6 +98,13 @@ beforeEach(() => {
   mocks.auth.mockResolvedValue({ user: { id: "u1", email: "a@b.c" } });
   mocks.authGET.mockResolvedValue(new Response("auth ok"));
   mocks.authPOST.mockResolvedValue(new Response("auth ok"));
+});
+
+describe("gated pages", () => {
+  it("are rendered per request so the flag is read at runtime, not build time", () => {
+    expect(loginPageModule.dynamic).toBe("force-dynamic");
+    expect(protectedPageModule.dynamic).toBe("force-dynamic");
+  });
 });
 
 describe("demoRoutesEnabled", () => {
@@ -200,6 +222,19 @@ describe("with ENABLE_DEMO_ROUTES=true", () => {
       "Not authenticated",
     );
     expect(mocks.apiLogger.info).not.toHaveBeenCalled();
+  });
+
+  it("the protected page redirects a session without a user to login", async () => {
+    mocks.auth.mockResolvedValue({ expires: "2099-01-01" });
+    await expectRedirect(() => ProtectedPage(), "/auth/login");
+  });
+
+  it("the protected page renders for a signed-in user", async () => {
+    await expect(ProtectedPage()).resolves.toBeTruthy();
+  });
+
+  it("the login page renders", () => {
+    expect(LoginPage()).toBeTruthy();
   });
 
   it("handleSignOut signs out", async () => {

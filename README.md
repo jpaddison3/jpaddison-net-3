@@ -31,6 +31,8 @@ npm install
 # Set up environment
 cp .env.example .env
 # Generate AUTH_SECRET: npx auth secret
+# To use /auth/login, /protected and the Auth.js and tRPC API routes locally,
+# set ENABLE_DEMO_ROUTES="true" in .env. They return 404 unless it is set.
 
 # Initialize database
 npm run db:push
@@ -42,8 +44,8 @@ npm run dev        # http://localhost:3000
 ## Key Pages
 
 - **/** - Homepage
-- **/auth/login** - Email authentication page
-- **/protected** - Authenticated page showcasing Server Actions vs tRPC
+- **/auth/login** - Email authentication page (demo; needs `ENABLE_DEMO_ROUTES=true`)
+- **/protected** - Authenticated page showcasing Server Actions vs tRPC (demo; needs `ENABLE_DEMO_ROUTES=true`)
 - **/text-chunker** - Text chunking tool for splitting large texts based on token limits
 
 ## Project Structure
