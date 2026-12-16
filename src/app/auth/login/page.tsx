@@ -1,49 +1,28 @@
-import { signIn } from "~/server/auth";
-import { redirect } from "next/navigation";
-import { LoginForm, type ActionState } from "./login-form";
-import { authLogger } from "~/lib/logger";
-
-async function submitEmail(formData: FormData): Promise<ActionState> {
-  "use server";
-
-  const email = formData.get("email") as string;
-
-  if (!email?.trim()) {
-    return { error: "Email is required" };
-  }
-
-  try {
-    await signIn("email", {
-      email,
-      redirect: false,
-    });
-
-    return { success: true as const, email };
-  } catch (error) {
-    authLogger.error("Sign in error", { error: String(error) });
-    return { error: "Failed to send magic link" };
-  }
-}
+import Link from "next/link";
+import { assertDemoRoutesEnabled } from "~/server/demo-routes";
+import { submitEmail } from "./actions";
+import { LoginForm } from "./login-form";
 
 function BackToHome() {
-  async function goHome() {
-    "use server";
-    redirect("/");
-  }
-
   return (
-    <form action={goHome} className="mt-6 text-center">
-      <button
-        type="submit"
+    <div className="mt-6 text-center">
+      <Link
+        href="/"
         className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
       >
         ← Back to homepage
-      </button>
-    </form>
+      </Link>
+    </div>
   );
 }
 
+// Check ENABLE_DEMO_ROUTES per request rather than baking the result into a
+// prerendered page at build time.
+export const dynamic = "force-dynamic";
+
 export default function LoginPage() {
+  assertDemoRoutesEnabled();
+
   return (
     <main className="min-h-screen bg-gray-50 font-serif">
       <div className="container mx-auto max-w-md px-4 py-32">

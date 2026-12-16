@@ -11,7 +11,11 @@ export const env = createEnv({
       process.env.NODE_ENV === "production"
         ? z.string()
         : z.string().optional(),
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url(),
+    // The T3 starter's demo surfaces (magic-link login, /protected, the
+    // Auth.js and tRPC API routes) are off unless this is exactly "true".
+    // Read it through `demoRoutesEnabled()` in ~/server/demo-routes.
+    ENABLE_DEMO_ROUTES: z.string().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -36,6 +40,7 @@ export const env = createEnv({
   runtimeEnv: {
     AUTH_SECRET: process.env.AUTH_SECRET,
     DATABASE_URL: process.env.DATABASE_URL,
+    ENABLE_DEMO_ROUTES: process.env.ENABLE_DEMO_ROUTES,
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_LOG_LEVEL: process.env.NEXT_PUBLIC_LOG_LEVEL,
   },
